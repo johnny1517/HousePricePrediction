@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}House Price Prediction{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}" />
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar__brand" onclick="window.location='{{ url_for('dashboard') }}'" style="cursor:pointer;">🏡 HousePrice</div>
+    <nav class="navbar__links">
+      {% if session.get('user_id') %}
+        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="nav-link" href="{{ url_for('prediction') }}">Prediction</a>
+        <a class="nav-link" href="{{ url_for('history') }}">History</a>
+        <a class="nav-link" href="{{ url_for('profile') }}">Profile</a>
+      {% endif %}
+    </nav>
+
+    <div class="navbar__auth">
+      {% if session.get('user_id') %}
+        <a class="btn btn--ghost" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn btn--ghost" href="{{ url_for('home') }}">Login</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash">
+          {% for category, message in messages %}
+            <div class="flash__item flash__item--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+
+
+  <footer class="footer">
+    <div>Built for real-world house price predictions • Glassmorphism UI • Chart.js</div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Prediction • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card col-8" style="padding:18px;">
+      <h2 style="margin-top:0; color:#000; font-weight:900;">House Price Prediction</h2>
+
+      <p style="color:var(--muted); margin-top:6px; line-height:1.6;">Fill in the property details below. Our system checks your inputs and then estimates the house price using the uploaded Machine Learning model.</p>
+
+
+      <form method="post" action="{{ url_for('prediction') }}" class="fade-in">
+        <div class="grid" style="margin-top:14px;">
+          <div class="col-6 field">
+            <label style="color:#000; font-weight:900;">Area (Square Feet)</label>
+            <input name="area" type="number" step="any" min="100" max="10000" required placeholder="Example: 1200" value="{{ request.form.get('area','') }}" />
+            {% if errors.area %}<div class="err">{{ errors.area }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Enter total built-up area of the house.</div>
+          </div>
+
+          <div class="col-6 field">
+            <label style="color:#000; font-weight:900;">Year Built</label>
+            <input name="year_built" type="number" min="1950" max="2100" required placeholder="Example: 2018" value="{{ request.form.get('year_built','') }}" />
+            {% if errors.year_built %}<div class="err">{{ errors.year_built }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Construction completion year.</div>
+          </div>
+
+          <div class="col-4 field">
+            <label style="color:#000; font-weight:900;">Bedrooms</label>
+            <input name="bedrooms" type="number" min="1" max="10" required placeholder="Example: 3" value="{{ request.form.get('bedrooms','') }}" />
+            {% if errors.bedrooms %}<div class="err">{{ errors.bedrooms }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Total number of bedrooms.</div>
+          </div>
+
+          <div class="col-4 field">
+            <label style="color:#000; font-weight:900;">Bathrooms</label>
+            <input name="bathrooms" type="number" min="1" max="10" required placeholder="Example: 2" value="{{ request.form.get('bathrooms','') }}" />
+            {% if errors.bathrooms %}<div class="err">{{ errors.bathrooms }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Total number of bathrooms.</div>
+          </div>
+
+          <div class="col-4 field">
+            <label style="color:#000; font-weight:900;">Floors</label>
+            <input name="floors" type="number" min="1" max="5" required placeholder="Example: 1 or 2" value="{{ request.form.get('floors','') }}" />
+            {% if errors.floors %}<div class="err">{{ errors.floors }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Number of floors in the building.</div>
+          </div>
+
+          <div class="col-6 field">
+            <label style="color:#000; font-weight:900;">Parking Spaces</label>
+            <input name="parking" type="number" min="0" max="5" required placeholder="Example: 1" value="{{ request.form.get('parking','') }}" />
+            {% if errors.parking %}<div class="err">{{ errors.parking }}</div>{% endif %}
+            <div style="color: rgba(255,255,255,.65); font-size:12px; margin-top:6px;">Number of available car parking spaces.</div>
+          </div>
+
+          <div class="col-6 field">
+            <label style="color:#000; font-weight:900;">Location</label>
+            <select name="location" required>
+              {% set selected = request.form.get('location','') %}
+              <option value="" disabled {% if not selected %}selected{% endif %}>Select Location</option>
+              {% for item in locations %}
+                <option value="{{ item.value }}" {% if selected == (item.value|string) %}selected{% endif %}>{{ item.label }}</option>
+              {% endfor %}
+            </select>
+            {% if errors.location %}<div class="err">{{ errors.location }}</div>{% endif %}
+          </div>
+
+        </div>
+
+
+        <button class="btn btn--primary" type="submit" style="margin-top:16px; width:100%;">Predict</button>
+
+        <div style="margin-top:10px; color:var(--muted); font-size:12px; line-height:1.5;">
+          Confidence is displayed when the loaded model supports it. Otherwise we show a helpful note.
+        </div>
+      </form>
+    </div>
+
+    <div class="card col-4" style="padding:18px;">
+      <h3 style="margin-top:0; color:#000; font-weight:900;">Prediction Result</h3>
+
+
+      {% if result is not none %}
+        <div class="result-hero" style="padding:16px; background:rgba(255,255,255,.08); border-radius:18px;">
+          <div style="color:var(--muted); font-weight:900;">Predicted House Price</div>
+          <div style="font-size:28px; font-weight:950; margin-top:6px; color:#000;">
+            Estimated Value: {{ result.formatted_price if result.formatted_price else '—' }}
+          </div>
+
+
+
+          <div style="margin-top:12px; color:#000; font-size:13px; line-height:1.7;">
+
+            <b style="color:#000;">Property Summary</b>
+
+            <div>- Area: {{ result.area }} sqft</div>
+            <div>- Bedrooms: {{ result.bedrooms }}</div>
+            <div>- Bathrooms: {{ result.bathrooms }}</div>
+            <div>- Floors: {{ request.form.get('floors') or result.floors or '—' }}</div>
+            <div>- Parking: {{ request.form.get('parking') or result.parking or '—' }}</div>
+            <div>- Location: {{ result.location_label }}</div>
+            <div>- Year Built: {{ result.year_built }}</div>
+          </div>
+
+          {% if result.confidence is not none %}
+            <div style="margin-top:14px; color:rgba(255,255,255,.90); font-weight:900;">
+              Model Confidence: {{ result.confidence }}%
+            </div>
+          {% else %}
+            <div style="margin-top:14px; color:var(--muted); font-size:12px;">
+              Confidence unavailable for this model.
+            </div>
+          {% endif %}
+
+          <div style="margin-top:14px;">
+            <a class="btn btn--ghost" href="{{ url_for('history') }}" style="width:100%;">View in History</a>
+          </div>
+        </div>
+      {% else %}
+        <div class="result-hero" style="padding:16px; background:rgba(255,255,255,.06); border-radius:18px;">
+          <div style="color:var(--muted); font-weight:900;">Predicted House Price</div>
+          <div style="font-size:22px; font-weight:900; margin-top:6px;">Estimated Value: —</div>
+          <div style="margin-top:8px; color:var(--muted); font-size:12px; line-height:1.6;">
+            Submit the form to see your prediction.
+          </div>
+        </div>
+      {% endif %}
+
+
+      {% if last_error %}
+        <div class="flash" style="margin-top:14px;">
+          <div class="flash__item flash__item--danger">{{ last_error }}</div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+{% endblock %}
+

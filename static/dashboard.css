@@ -1,0 +1,18 @@
+/* Dashboard specific tweaks */
+@keyframes floatIn {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.card{ animation: floatIn .35s ease both; }
+
+.fade-in{ animation: floatIn .35s ease both; }
+
+.chart-wrapper{ height: 260px; position:relative; }
+
+.btn-block{ width:100%; }
+
+@media (max-width: 900px){
+  .chart-wrapper{ height: 220px; }
+}
+
+

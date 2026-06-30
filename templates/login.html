@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login • HousePrice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <main class="login-shell">
+    <div class="login-card">
+      <h2 class="login-title">House Price Prediction</h2>
+
+      <form method="post" action="{{ url_for('login') }}">
+        <label class="login-label">Username</label>
+        <input name="username" type="text" placeholder="e.g., john" required />
+
+        <div class="login-gap"></div>
+
+        <label class="login-label">Password</label>
+        <input name="password" type="password" placeholder="Your password" required />
+
+        <button class="btn btn--primary login-btn" type="submit">Login</button>
+      </form>
+
+      <div class="login-link">
+        <a href="{{ url_for('register') }}">Create an account</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+
+
+
+

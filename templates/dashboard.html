@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card col-8" style="padding:16px 16px;">
+      <h2 style="margin:0; font-size:24px; color:#000; font-weight:900;">Welcome, {{ user.username }} ✨</h2>
+      <p style="margin:8px 0 0; color: var(--muted);">Your prediction dashboard is ready. Make a prediction or explore your history.</p>
+
+      <div style="height:12px"></div>
+
+      <div class="grid">
+        <div class="card kpi col-4" style="padding:16px;">
+          <div class="kpi__icon">🔎</div>
+          <div class="kpi__label" style="color:#000; font-weight:900;">Total Properties Analyzed</div>
+          <div class="kpi__value">{{ stats.total_houses }}</div>
+        </div>
+        <div class="card kpi col-4" style="padding:16px;">
+          <div class="kpi__icon">📈</div>
+          <div class="kpi__label">Average Property Price</div>
+          <div class="kpi__value">{{ stats.avg_price }}</div>
+        </div>
+        <div class="card kpi col-4" style="padding:16px;">
+          <div class="kpi__icon">🏆</div>
+          <div class="kpi__label">Highest Property Price</div>
+          <div class="kpi__value">{{ stats.max_price }}</div>
+        </div>
+        <div class="card kpi col-4" style="padding:16px;">
+          <div class="kpi__icon">📉</div>
+          <div class="kpi__label">Lowest Property Price</div>
+          <div class="kpi__value">{{ stats.min_price }}</div>
+        </div>
+        <div class="card kpi col-8" style="padding:16px;">
+          <div class="kpi__icon">🧾</div>
+          <div class="kpi__label">Total Predictions Made</div>
+          <div class="kpi__value">{{ stats.total_predictions }}</div>
+          <div style="color: var(--muted); margin-top:6px; font-weight:700;">Track trends and compare estimates over time.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card col-4 chart-card">
+      <h3 style="margin:0 0 10px; color:#000; font-weight:900;">Price Distribution</h3>
+      <div class="chart-wrapper">
+        <canvas id="priceDistribution" aria-label="Price distribution chart"></canvas>
+      </div>
+      <div style="color: var(--muted); font-size:12px; margin-top:10px;">Chart uses your recent predictions (latest 50).</div>
+    </div>
+
+    <div class="card col-12 chart-card">
+      <div class="grid" style="align-items:start;">
+        <div class="col-6">
+          <h3 style="margin:0 0 10px; color:#000; font-weight:900;">Recent Predictions</h3>
+
+          <div class="chart-wrapper" style="height:280px;">
+            <canvas id="recentPredictions" aria-label="Recent predictions chart"></canvas>
+          </div>
+        </div>
+        <div class="col-6">
+          <h3 style="margin:0 0 10px; color:#000; font-weight:900;">Quick Actions</h3>
+          <div class="input-row" style="gap: 12px;">
+            <a class="btn btn--primary" href="{{ url_for('prediction') }}" style="flex:1 1 200px;">🧠 Make a Prediction</a>
+            <a class="btn btn--ghost" href="{{ url_for('history') }}" style="flex:1 1 200px;">🕘 View History</a>
+          </div>
+          <div style="height:12px"></div>
+          <div style="color: var(--muted); line-height:1.6;">
+            Tip: Fill area, bedrooms, bathrooms, floors, parking, location and year built. We validate inputs and show your predicted price.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data injected from server
+    const distData = {{ price_distribution|tojson }};
+    const recent = {{ recent_series|tojson }};
+
+    const ctx1 = document.getElementById('priceDistribution');
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: distData.labels,
+        datasets: [{
+          label: 'Predictions (count)',
+          data: distData.values,
+          backgroundColor: 'rgba(124,58,237,.45)',
+          borderColor: 'rgba(124,58,237,.95)',
+          borderWidth: 1,
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: 'rgba(255,255,255,.8)' } } },
+        scales: {
+          x: { ticks: { color: 'rgba(255,255,255,.75)' }, grid: { color: 'rgba(255,255,255,.08)' } },
+          y: { ticks: { color: 'rgba(255,255,255,.75)' }, grid: { color: 'rgba(255,255,255,.08)' } }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById('recentPredictions');
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: recent.labels,
+        datasets: [{
+          label: 'Predicted Price',
+          data: recent.values,
+          borderColor: 'rgba(34,197,94,.95)',
+          backgroundColor: 'rgba(34,197,94,.18)',
+          tension: 0.35,
+          fill: true,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: { color: 'rgba(255,255,255,.8)' }
+          }
+        },
+        scales: {
+          x: { ticks: { color: 'rgba(255,255,255,.75)' }, grid: { color: 'rgba(255,255,255,.08)' } },
+          y: { ticks: { color: 'rgba(255,255,255,.75)' }, grid: { color: 'rgba(255,255,255,.08)' } }
+        }
+      }
+    });
+
+  </script>
+{% endblock %}
+

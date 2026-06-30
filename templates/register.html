@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Register • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <h2 style="margin-top:0;">Create your account</h2>
+
+    <form method="post" action="{{ url_for('register') }}">
+      <div class="input-row">
+        <div class="field">
+          <label>Username</label>
+          <input name="username" type="text" placeholder="e.g., john" required />
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top:10px;">
+        <div class="field">
+          <label>Password</label>
+          <input name="password" type="password" placeholder="Choose a strong password" required />
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top:10px;">
+        <div class="field">
+          <label>Confirm Password</label>
+          <input name="confirm_password" type="password" placeholder="Re-enter password" required />
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit" style="margin-top:14px; width:100%;">Register</button>
+
+      <div style="color:var(--muted); font-size:12px; margin-top:10px; line-height:1.5;">
+        By registering, you agree to store prediction history on this device.
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Result • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <h2 style="margin-top:0;">Prediction Result</h2>
+    <div style="font-size:30px; font-weight:950; margin-top:10px;">{{ formatted_price }}</div>
+    {% if confidence is not none %}
+      <div style="margin-top:10px; color:var(--muted); font-weight:800;">Confidence: {{ confidence }}%</div>
+    {% endif %}
+  </div>
+{% endblock %}
+

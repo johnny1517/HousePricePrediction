@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}404 • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:18px;">
+    <h2 style="margin-top:0;">404 - Page not found</h2>
+    <p style="color:var(--muted);">The page you’re looking for doesn’t exist.</p>
+    <a class="btn btn--primary" href="{{ url_for('dashboard') }}" style="margin-top:12px;">Go to Dashboard</a>
+  </div>
+{% endblock %}
+

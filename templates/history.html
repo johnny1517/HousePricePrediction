@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}History • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card col-12" style="padding:18px;">
+      <div class="input-row" style="align-items:flex-end;">
+        <form method="get" action="{{ url_for('history') }}" style="display:flex; gap:10px; align-items:flex-end; width:100%;">
+          <div class="field" style="max-width:520px;">
+            <label style="color:#000; font-weight:900;">Search history (by id, location, year)</label>
+            <input type="text" name="q" value="{{ q }}" placeholder="e.g., 3, 5, 2018" />
+          </div>
+          <div style="flex:0 0 auto;">
+            <button class="btn btn--ghost" type="submit">Search</button>
+          </div>
+        </form>
+      </div>
+
+
+      <div style="margin-top:14px; overflow:auto;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="color:#000; font-weight:900;">ID</th>
+              <th style="color:#000; font-weight:900;">Predicted Price</th>
+              <th style="color:#000; font-weight:900;">Location</th>
+              <th style="color:#000; font-weight:900;">Year</th>
+              <th style="color:#000; font-weight:900;">Created</th>
+              <th style="width:240px; color:#000; font-weight:900;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in predictions %}
+              <tr>
+<td>{{ p.id }}</td>
+                <td>{{ p.formatted_price }}</td>
+<td class="location-blue">{{ p.location_label if p.location_label else p.location }}</td>
+                <td>{{ p.year_built }}</td>
+                <td>{{ p.created_at }}</td>
+                <td>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a class="btn btn--ghost" href="{{ url_for('prediction_detail', prediction_id=p.id) }}">Details</a>
+                    <form method="post" action="{{ url_for('delete_prediction', prediction_id=p.id) }}" onsubmit="return confirm('Delete this prediction?');">
+                      <button class="btn" style="background:rgba(239,68,68,.25); border-color:rgba(239,68,68,.55);" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+
+            {% if not predictions %}
+              <tr>
+                <td colspan="6" style="color:var(--muted); padding:18px;">No predictions yet. Go to Prediction and submit the form.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

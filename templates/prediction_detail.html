@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Prediction Details • HousePrice{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card col-8" style="padding:18px;">
+      <h2 style="margin-top:0;">Prediction Details</h2>
+
+      <div style="color:var(--muted); line-height:1.9;">
+        <div><b>ID:</b> {{ p.id }}</div>
+        <div><b>Predicted Price:</b> {{ p.formatted_price }}</div>
+        <div><b>Confidence:</b> {% if p.confidence is not none %}{{ p.confidence }}%{% else %}N/A{% endif %}</div>
+        <div><b>Inputs:</b></div>
+        <div style="margin-left:14px;">
+          <div>Area: {{ p.area }}</div>
+          <div>Bedrooms: {{ p.bedrooms }}</div>
+          <div>Bathrooms: {{ p.bathrooms }}</div>
+          <div>Floors: {{ p.floors }}</div>
+          <div>Parking: {{ p.parking }}</div>
+          <div>Location: {{ p.location }}</div>
+          <div>Year Built: {{ p.year_built }}</div>
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <a class="btn btn--ghost" href="{{ url_for('history') }}">← Back to History</a>
+    </div>
+
+    <div class="card col-4" style="padding:18px;">
+      <h3 style="margin-top:0;">Created</h3>
+      <div style="color:var(--muted); line-height:1.8;">{{ p.created_at }}</div>
+      <div style="margin-top:14px;">
+        <form method="post" action="{{ url_for('delete_prediction', prediction_id=p.id) }}" onsubmit="return confirm('Delete this prediction?');">
+          <button class="btn" style="width:100%; background:rgba(239,68,68,.25); border-color:rgba(239,68,68,.55);" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
